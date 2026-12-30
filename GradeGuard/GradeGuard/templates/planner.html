@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Skip planner{% endblock %}
+{% block body %}
+<h1>Can I skip this day?</h1>
+<nav class="days" aria-label="Weekday">
+  {% for d in DAYS %}<a href="{{ url_for('skip_planner', day=loop.index0) }}" {% if loop.index0 == day %}aria-current="page"{% endif %}>{{ d }}</a>{% endfor %}
+</nav>
+{% if not rows %}
+  <p>No classes are set for {{ DAYS[day] }}. Add classes per weekday on <a href="{{ url_for('subjects') }}">Subjects</a>.</p>
+{% else %}
+  {% set bad = rows|selectattr('below')|list %}
+  <p class="verdict">{% if bad %}Not safe: {{ bad|length }} course(s) would be below {{ s.limit }}%.{% else %}Every course stays at {{ s.limit }}% or above.{% endif %}</p>
+  <div class="scroll"><table>
+    <tr><th>Course</th><th>Classes missed</th><th>Now</th><th>After skipping</th><th>Result</th></tr>
+    {% for r in rows %}
+    <tr><td>{{ r.course.name }} <small>{{ r.course.type }}</small></td><td>{{ r.classes }}</td>
+      <td>{{ '%.1f%%'|format(r.before) if r.before is not none else 'n/a' }}</td>
+      <td>{{ '%.1f%%'|format(r.after) }}</td>
+      <td><span class="tag {{ 'critical' if r.below else 'safe' }}">{{ 'Below limit' if r.below else 'Stays safe' }}</span></td></tr>
+    {% endfor %}
+  </table></div>
+  <p><small>This assumes no extra classes and no medical or duty leave.</small></p>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,133 @@
+{
+  "limit": 75,
+  "target": 9.0,
+  "cutoffs": {
+    "10": 90.0,
+    "9": 80.0,
+    "8": 70.0,
+    "7": 60.0,
+    "6": 55.0,
+    "5": 50.0,
+    "4": 40.0
+  },
+  "semesters": [
+    {
+      "id": 1,
+      "name": "Sem I",
+      "credits": 21,
+      "points": 163
+    },
+    {
+      "id": 2,
+      "name": "Sem II",
+      "credits": 23,
+      "points": 176
+    },
+    {
+      "id": 3,
+      "name": "Sem III",
+      "credits": 22,
+      "points": 182
+    },
+    {
+      "id": 4,
+      "name": "Sem IV",
+      "credits": 22,
+      "points": 192
+    },
+    {
+      "id": 5,
+      "name": "Sem V",
+      "credits": 20,
+      "points": 180
+    },
+    {
+      "id": 6,
+      "name": "Sem VI",
+      "credits": 20,
+      "points": 184
+    }
+  ],
+  "courses": [
+    {
+      "id": 11,
+      "code": "CH4203",
+      "name": "Plant Engineering and Project Economics",
+      "type": "TH",
+      "credits": 2,
+      "attended": 33,
+      "total": 44,
+      "timetable": [
+        1,
+        0,
+        1,
+        0,
+        0,
+        0
+      ],
+      "internal": 48,
+      "final_weight": 40,
+      "expected": 10
+    },
+    {
+      "id": 12,
+      "code": "MD4202",
+      "name": "Project Management",
+      "type": "TH",
+      "credits": 2,
+      "attended": 27,
+      "total": 36,
+      "timetable": [
+        0,
+        1,
+        0,
+        1,
+        0,
+        0
+      ],
+      "internal": 45,
+      "final_weight": 40,
+      "expected": 10
+    },
+    {
+      "id": 13,
+      "code": "CH4205",
+      "name": "Transport Phenomena",
+      "type": "TH",
+      "credits": 2,
+      "attended": 29,
+      "total": 32,
+      "timetable": [
+        1,
+        0,
+        0,
+        1,
+        0,
+        0
+      ],
+      "internal": 52,
+      "final_weight": 40,
+      "expected": 9
+    },
+    {
+      "id": 14,
+      "code": "CH4289",
+      "name": "Major Project",
+      "type": "LAB",
+      "credits": 10,
+      "attended": 18,
+      "total": 20,
+      "timetable": [
+        0,
+        0,
+        0,
+        0,
+        2,
+        0
+      ],
+      "internal": null,
+      "final_weight": 0,
+      "expected": 10
+    }
+  ]
+}

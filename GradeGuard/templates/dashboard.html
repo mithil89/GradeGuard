@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}Dashboard{% endblock %}
+{% block body %}
+<h1>Where you stand</h1>
+{% if not s.courses and not s.semesters %}
+  <p>Nothing here yet. Add your past semesters and target on <a href="{{ url_for('setup') }}">Setup</a>, then add courses on <a href="{{ url_for('subjects') }}">Subjects</a>.</p>
+  <form method="post" action="{{ url_for('load_sample') }}">
+    <input type="hidden" name="token" value="{{ token }}">
+    <button>Load the college example</button>
+  </form>
+{% else %}
+<dl class="figures">
+  <div><dt>CGPA so far</dt><dd>{{ m.fmt(so_far) }}</dd></div>
+  <div><dt>Expected SGPA</dt><dd>{{ m.fmt(sgpa) }}</dd></div>
+  <div><dt>Projected CGPA</dt><dd>{{ m.fmt(projected) }}</dd></div>
+  <div><dt>Target CGPA</dt><dd>{{ m.fmt(s.target) }}</dd></div>
+</dl>
+<p class="verdict">
+  {% if not need %}Set a target on <a href="{{ url_for('setup') }}">Setup</a> and add courses to see what you need.
+  {% elif need.status == 'impossible' %}This target is out of reach this semester. The best CGPA possible is {{ m.fmt(need.best_cgpa) }}.
+  {% elif need.status == 'secured' %}Your target is already secured on the numbers. You still need to pass each course (D or above).
+  {% elif need.status == 'pass' %}Passing every course with D or above is enough to meet your target.
+  {% else %}You need an SGPA of {{ m.fmt(need.needed) }} this semester to reach your target.{% endif %}
+</p>
+{% for c in s.courses if c.expected < 4 %}
+  <p class="flash">{{ c.name }} is set to F. A course needs D or above to pass, so the CGPA shown is only an estimate.</p>
+{% endfor %}
+<h2>Courses, most urgent first</h2>
+<div class="scroll"><table>
+  <tr><th>Course</th><th>Attendance</th><th>Status</th><th>Today's class</th></tr>
+  {% for c, level, why in rows %}
+  <tr>
+    <td>{{ c.name }}<br><small>{{ c.code }} {{ c.type }}</small></td>
+    <td>{{ m.meter(c, s.limit) }}</td>
+    <td><span class="tag {{ level|lower }}">{{ level }}</span><br><small>{{ why }}</small></td>
+    <td>{{ m.mark(c, token) }}</td>
+  </tr>
+  {% else %}<tr><td colspan="4">No courses added yet.</td></tr>{% endfor %}
+</table></div>
+{% endif %}
+{% endblock %}

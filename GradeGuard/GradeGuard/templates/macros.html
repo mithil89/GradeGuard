@@ -1,0 +1,24 @@
+{% macro fmt(value) %}{{ '%.2f'|format(value) if value is not none else 'n/a' }}{% endmacro %}
+
+{% macro meter(course, limit) %}
+  {% if course.total %}
+  <div class="meter" aria-hidden="true">
+    <span class="{{ 'low' if att.is_below(course.attended, course.total, limit) else 'ok' }}"
+          style="width: {{ course.attended * 100 / course.total }}%"></span>
+    <i style="left: {{ limit }}%"></i>
+  </div>
+  <small>{{ course.attended }} of {{ course.total }} ({{ '%.1f'|format(course.attended * 100 / course.total) }}%)</small>
+  {% else %}<small>No classes yet</small>{% endif %}
+{% endmacro %}
+
+{% macro mark(course, token) %}
+  <div class="actions">
+  {% for what in ['present', 'absent'] %}
+    <form method="post" action="{{ url_for('mark', cid=course.id, what=what) }}">
+      <input type="hidden" name="token" value="{{ token }}">
+      <input type="hidden" name="next" value="{{ request.path }}">
+      <button class="small {{ what }}">{{ what|capitalize }}</button>
+    </form>
+  {% endfor %}
+  </div>
+{% endmacro %}

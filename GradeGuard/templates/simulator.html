@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% import "macros.html" as m with context %}
+{% block title %}Simulator{% endblock %}
+{% block body %}
+<h1>Try different grades</h1>
+{% if not s.courses %}<p>Add courses on <a href="{{ url_for('subjects') }}">Subjects</a> first.</p>{% else %}
+<dl class="figures">
+  <div><dt>SGPA</dt><dd id="sgpa">{{ m.fmt(sgpa) }}</dd></div>
+  <div><dt>CGPA after this semester</dt><dd id="cgpa">{{ m.fmt(cgpa) }}</dd></div>
+  <div><dt>SGPA needed for target</dt><dd>{% if need and need.status != 'impossible' %}{{ m.fmt([need.needed,0]|max) }}{% elif need %}Out of reach{% else %}n/a{% endif %}</dd></div>
+</dl>
+<p id="whatif-error" class="flash" role="alert" hidden>Could not update. Check that the app is still running, then reload.</p>
+<form method="post" action="{{ url_for('save_grades') }}" id="whatif">
+  <input type="hidden" name="token" value="{{ token }}">
+  <div class="scroll"><table>
+    <tr><th>Course</th><th>Credits</th><th>Your expected grade</th><th>A way to reach the target</th></tr>
+    {% for c in s.courses %}
+    <tr><td>{{ c.name }}</td><td>{{ '%g'|format(c.credits) }}</td>
+      <td><select name="grade{{ c.id }}" data-id="{{ c.id }}" aria-label="Grade for {{ c.name }}">
+        {% for p, new, old in GRADES %}<option value="{{ p }}" {% if c.expected == p %}selected{% endif %}>{{ new }} / {{ old }} ({{ p }})</option>{% endfor %}
+      </select></td>
+      <td>{{ grade_name(plan[c.id]) if plan and c.id in plan else 'n/a' }}</td></tr>
+    {% endfor %}
+  </table></div>
+  <button>Save these grades</button>
+</form>
+
+<h2>Final exam marks needed</h2>
+<p>Percentage to score in the final paper for each grade. Grade boundaries are estimates you can change on <a href="{{ url_for('setup') }}">Setup</a>. Check your college's separate rules for passing the final paper.</p>
+<div class="scroll"><table>
+  <tr><th>Course</th>{% for p, new, old in GRADES if p %}<th>{{ new }}</th>{% endfor %}</tr>
+  {% for c in s.courses %}
+  <tr><td>{{ c.name }}</td>
+    {% for p, new, old in GRADES if p %}
+      {% set r = gpa.final_needed(c.internal, c.final_weight, s.cutoffs[p]) %}
+      <td>{% if not r %}n/a{% elif r[1] == 'impossible' %}<span class="no">Not possible</span>{% elif r[1] == 'secured' %}Secured{% else %}{{ '%g'|format(r[0]) }}%{% endif %}</td>
+    {% endfor %}
+  </tr>
+  {% endfor %}
+</table></div>
+<p><small>"n/a" means internal marks or a final exam weight have not been entered. "Secured" refers to total marks only.</small></p>
+{% endif %}
+{% endblock %}

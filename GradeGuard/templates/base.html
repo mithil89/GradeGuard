@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="token" content="{{ token }}">
+<title>GradeGuard: {% block title %}{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <span class="brand">GradeGuard</span>
+  <nav>
+  {% for end, label in [('dashboard','Dashboard'),('subjects','Subjects'),('simulator','Simulator'),('skip_planner','Skip planner'),('setup','Setup')] %}
+    <a href="{{ url_for(end) }}" {% if request.endpoint == end %}aria-current="page"{% endif %}>{{ label }}</a>
+  {% endfor %}
+  </nav>
+</header>
+<main>
+  {% for message in get_flashed_messages() %}<p class="flash" role="status">{{ message }}</p>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+<script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>
